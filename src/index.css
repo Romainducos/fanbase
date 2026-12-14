@@ -28,3 +28,22 @@ main {
   gap: 16px;
   padding: 24px 0;
 }
+
+.fiche {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+
+.fiche img {
+  max-width: 100%;
+  border-radius: 8px;
+}
+
+.fiche dt {
+  font-weight: 700;
+}
+
+.fiche dd {
+  margin: 0 0 8px;
+}
