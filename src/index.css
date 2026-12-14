@@ -2,3 +2,21 @@ body {
   margin: 0;
   font-family: system-ui, sans-serif;
 }
+
+main {
+  padding: 0 24px;
+}
+
+.grille {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.grille img {
+  display: block;
+  width: 100%;
+  border-radius: 8px;
+}
