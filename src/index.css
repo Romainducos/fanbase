@@ -1,49 +1,309 @@
+/* Thème « portail » : espace sombre, vert fluo et cyan */
+:root {
+  color-scheme: dark;
+  --fond: #0a0f1f;
+  --panneau: #141c33;
+  --texte: #eef6e8;
+  --portail: #97ce4c;
+  --cyan: #2fd9ee;
+  --jaune: #f0e14a;
+}
+
+* {
+  box-sizing: border-box;
+}
+
 body {
   margin: 0;
-  font-family: system-ui, sans-serif;
+  min-height: 100vh;
+  font-family: 'Trebuchet MS', system-ui, sans-serif;
+  color: var(--texte);
+  background-color: var(--fond);
+  /* Champ d'étoiles fait uniquement avec des dégradés */
+  background-image:
+    radial-gradient(1px 1px at 20px 30px, #fff, transparent),
+    radial-gradient(1px 1px at 90px 120px, var(--cyan), transparent),
+    radial-gradient(2px 2px at 160px 60px, #fff, transparent),
+    radial-gradient(1px 1px at 210px 180px, var(--portail), transparent);
+  background-size: 240px 220px;
+}
+
+a {
+  color: var(--cyan);
+}
+
+:focus-visible {
+  outline: 3px solid var(--jaune);
+  outline-offset: 3px;
+}
+
+h1 {
+  margin: 24px 0;
+  font-size: clamp(28px, 5vw, 46px);
+  color: var(--portail);
+  text-shadow:
+    0 0 12px rgb(151 206 76 / 60%),
+    3px 3px 0 #0d3b2a;
 }
 
 main {
-  padding: 0 24px;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 24px 48px;
 }
 
+/* Navbar */
+.navbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 24px;
+  background: rgb(10 15 31 / 90%);
+  border-bottom: 2px solid var(--portail);
+  box-shadow: 0 0 20px rgb(151 206 76 / 35%);
+}
+
+.navbar-titre {
+  color: var(--portail);
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-decoration: none;
+  text-shadow: 0 0 10px var(--portail);
+}
+
+.navbar-liens {
+  display: flex;
+  gap: 12px;
+}
+
+.navbar-liens a {
+  padding: 8px 16px;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  color: var(--texte);
+  text-decoration: none;
+}
+
+.navbar-liens a:hover {
+  border-color: var(--cyan);
+}
+
+/* NavLink ajoute la classe "active" sur le lien de la page courante */
+.navbar-liens a.active {
+  background: var(--portail);
+  color: var(--fond);
+  font-weight: 700;
+}
+
+/* Accueil et 404 */
+.accueil {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 40px;
+  text-align: center;
+}
+
+.portail {
+  width: 220px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: repeating-conic-gradient(from 0deg, #d9ff7a 0deg, #5fc13a 30deg, #126b3a 60deg);
+  box-shadow:
+    0 0 40px var(--portail),
+    inset 0 0 40px #0d3b2a;
+  filter: blur(2px);
+  animation: tourner 6s linear infinite;
+}
+
+@keyframes tourner {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.bouton,
+.pagination button {
+  padding: 12px 24px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--portail);
+  color: var(--fond);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.bouton:hover,
+.pagination button:not(:disabled):hover {
+  box-shadow: 0 0 18px var(--portail);
+}
+
+.pagination button:disabled {
+  background: #3a445e;
+  color: #c3cbdd;
+  cursor: not-allowed;
+}
+
+/* Recherche et filtre */
+.filtres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 24px;
+  padding: 16px;
+  background: var(--panneau);
+  border: 1px solid var(--cyan);
+  border-radius: 16px;
+}
+
+.filtres div {
+  display: flex;
+  flex: 1 1 220px;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.filtres label {
+  color: var(--cyan);
+  font-weight: 700;
+}
+
+.filtres input,
+.filtres select {
+  padding: 10px 12px;
+  border: 2px solid #3a445e;
+  border-radius: 8px;
+  background: var(--fond);
+  color: var(--texte);
+  font: inherit;
+}
+
+/* États */
+[role='status'] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 48px 0;
+}
+
+[role='status']::before {
+  content: '';
+  width: 36px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: conic-gradient(transparent, var(--portail));
+  animation: tourner 0.8s linear infinite;
+}
+
+[role='alert'] {
+  padding: 16px;
+  border: 2px solid #ff6b6b;
+  border-radius: 12px;
+  background: #3a1420;
+}
+
+.vide {
+  text-align: center;
+  color: var(--jaune);
+}
+
+/* Grille */
 .grille {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 20px;
   padding: 0;
   list-style: none;
+}
+
+.grille a {
+  display: block;
+  height: 100%;
+  overflow: hidden;
+  border: 2px solid #2b3658;
+  border-radius: 16px;
+  background: var(--panneau);
+  color: var(--texte);
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s;
+}
+
+.grille a:hover {
+  border-color: var(--portail);
+  box-shadow: 0 0 22px rgb(151 206 76 / 70%);
+  transform: translateY(-4px) rotate(-1deg);
 }
 
 .grille img {
   display: block;
   width: 100%;
-  border-radius: 8px;
+  /* Réserve la place même si l'image tarde ou échoue */
+  aspect-ratio: 1;
+}
+
+.grille span {
+  display: block;
+  padding: 10px;
 }
 
 .pagination {
   display: flex;
-  justify-content: center;
+  flex-wrap: wrap;
   align-items: center;
+  justify-content: center;
   gap: 16px;
-  padding: 24px 0;
+  padding: 32px 0 0;
 }
 
+/* Fiche détail */
 .fiche {
   display: flex;
   flex-wrap: wrap;
-  gap: 24px;
+  gap: 32px;
+  padding: 24px;
+  border: 2px solid var(--portail);
+  border-radius: 24px;
+  background: var(--panneau);
+  box-shadow: 0 0 30px rgb(151 206 76 / 30%);
 }
 
 .fiche img {
+  align-self: flex-start;
+  width: 300px;
   max-width: 100%;
-  border-radius: 8px;
+  aspect-ratio: 1;
+  border: 4px solid var(--portail);
+  border-radius: 50%;
+  box-shadow: 0 0 30px var(--portail);
+}
+
+.fiche h1 {
+  margin-top: 0;
 }
 
 .fiche dt {
+  color: var(--cyan);
   font-weight: 700;
 }
 
 .fiche dd {
-  margin: 0 0 8px;
+  margin: 0 0 10px;
+}
+
+/* Pour les personnes sensibles aux animations */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
 }

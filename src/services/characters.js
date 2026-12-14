@@ -1,7 +1,14 @@
 const API_URL = 'https://rickandmortyapi.com/api'
 
-export async function getCharacters(page = 1) {
-  const response = await fetch(`${API_URL}/character?page=${page}`)
+export async function getCharacters({ page = 1, name = '', status = '' } = {}) {
+  // URLSearchParams encode les espaces et les caractères spéciaux
+  const params = new URLSearchParams({ page })
+  if (name) params.set('name', name)
+  if (status) params.set('status', status)
+
+  const response = await fetch(`${API_URL}/character?${params}`)
+  // L'API répond 404 quand aucun personnage ne correspond : ce n'est pas une panne
+  if (response.status === 404) return { info: null, results: [] }
   if (!response.ok) throw new Error(`Le serveur a répondu ${response.status}`)
   return response.json()
 }

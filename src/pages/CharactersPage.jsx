@@ -3,9 +3,12 @@ import { Link, useSearchParams } from 'react-router'
 import { getCharacters } from '../services/characters.js'
 
 function CharactersPage() {
-  // La page est dans l'URL (?page=2) : on la retrouve avec Précédent ou F5
+  // Page, recherche et filtre sont dans l'URL (?page=2&name=rick&status=alive) :
+  // on les retrouve avec Précédent ou F5
   const [searchParams, setSearchParams] = useSearchParams()
   const page = Number(searchParams.get('page')) || 1
+  const name = searchParams.get('name') ?? ''
+  const status = searchParams.get('status') ?? ''
 
   const [characters, setCharacters] = useState([])
   const [info, setInfo] = useState(null)
@@ -20,7 +23,7 @@ function CharactersPage() {
       setIsLoading(true)
       setError(null)
       try {
-        const data = await getCharacters(page)
+        const data = await getCharacters({ page, name: name.trim(), status })
         if (ignore) return
         setCharacters(data.results)
         setInfo(data.info)
@@ -30,49 +33,100 @@ function CharactersPage() {
         if (!ignore) setIsLoading(false)
       }
     }
-    loadCharacters()
+
+    // On attend 300 ms sans nouvelle frappe pour ne pas envoyer une requête par lettre
+    const timer = setTimeout(loadCharacters, 300)
 
     return () => {
       ignore = true
+      clearTimeout(timer)
     }
-  }, [page])
+  }, [page, name, status])
 
-  if (isLoading) return <p role="status">Chargement des personnages…</p>
-  if (error) return <p role="alert">Impossible de charger les personnages : {error}</p>
-  if (characters.length === 0) return <p>Aucun personnage trouvé.</p>
+  // Change la recherche ou le filtre : on repart à la page 1
+  function updateFilter(key, value) {
+    const next = new URLSearchParams(searchParams)
+    if (value) next.set(key, value)
+    else next.delete(key)
+    next.delete('page')
+    // replace : pas une entrée d'historique par lettre tapée
+    setSearchParams(next, { replace: true })
+  }
+
+  function goToPage(newPage) {
+    const next = new URLSearchParams(searchParams)
+    next.set('page', newPage)
+    setSearchParams(next)
+  }
+
+  // Seuls les résultats changent selon l'état : le formulaire reste affiché,
+  // sinon le champ perdrait le focus à chaque chargement
+  let content
+  if (isLoading) {
+    content = <p role="status">Ouverture du portail…</p>
+  } else if (error) {
+    content = <p role="alert">Impossible de charger les personnages : {error}</p>
+  } else if (characters.length === 0) {
+    content = <p className="vide">Aucun personnage trouvé dans cette dimension.</p>
+  } else {
+    content = (
+      <>
+        <ul className="grille">
+          {characters.map((character) => (
+            <li key={character.id}>
+              <Link to={`/characters/${character.id}`}>
+                <img src={character.image} alt="" />
+                <span>{character.name}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <nav className="pagination" aria-label="Pagination">
+          <button type="button" disabled={!info.prev} onClick={() => goToPage(page - 1)}>
+            Précédent
+          </button>
+          <span>
+            Page {page} / {info.pages}
+          </span>
+          <button type="button" disabled={!info.next} onClick={() => goToPage(page + 1)}>
+            Suivant
+          </button>
+        </nav>
+      </>
+    )
+  }
 
   return (
     <main>
       <h1>Personnages</h1>
-      <ul className="grille">
-        {characters.map((character) => (
-          <li key={character.id}>
-            <Link to={`/characters/${character.id}`}>
-              <img src={character.image} alt="" />
-              {character.name}
-            </Link>
-          </li>
-        ))}
-      </ul>
-      <nav className="pagination" aria-label="Pagination">
-        <button
-          type="button"
-          disabled={!info.prev}
-          onClick={() => setSearchParams({ page: page - 1 })}
-        >
-          Précédent
-        </button>
-        <span>
-          Page {page} / {info.pages}
-        </span>
-        <button
-          type="button"
-          disabled={!info.next}
-          onClick={() => setSearchParams({ page: page + 1 })}
-        >
-          Suivant
-        </button>
-      </nav>
+
+      <form className="filtres" role="search" onSubmit={(e) => e.preventDefault()}>
+        <div>
+          <label htmlFor="name">Nom</label>
+          <input
+            id="name"
+            type="search"
+            placeholder="Rick, Morty, Summer…"
+            value={name}
+            onChange={(e) => updateFilter('name', e.target.value)}
+          />
+        </div>
+        <div>
+          <label htmlFor="status">Statut</label>
+          <select
+            id="status"
+            value={status}
+            onChange={(e) => updateFilter('status', e.target.value)}
+          >
+            <option value="">Tous</option>
+            <option value="alive">Vivant</option>
+            <option value="dead">Mort</option>
+            <option value="unknown">Inconnu</option>
+          </select>
+        </div>
+      </form>
+
+      {content}
     </main>
   )
 }

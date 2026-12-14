@@ -3,16 +3,14 @@ import { Link } from 'react-router'
 
 function HomePage() {
   return (
-
-      <section className="accueil">
-        <p>
-          Fan Page de la serie Rick et Morty
-        </p>
-        <Link to="/characters" className="bouton">
-          Voir les Personnages
-        </Link>
-      </section>
-
+    <main className="accueil">
+      <div className="portail" aria-hidden="true" />
+      <h1>FanBase Rick et Morty</h1>
+      <p>Explore les personnages de la série, d'une dimension à l'autre.</p>
+      <Link to="/characters" className="bouton">
+        Voir les personnages
+      </Link>
+    </main>
   )
 }
 
