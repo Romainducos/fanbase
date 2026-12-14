@@ -20,3 +20,11 @@ main {
   width: 100%;
   border-radius: 8px;
 }
+
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  padding: 24px 0;
+}
